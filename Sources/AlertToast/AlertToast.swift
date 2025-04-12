@@ -436,6 +436,8 @@ public struct AlertToastModifier: ViewModifier{
     private var screen: CGRect {
 #if os(iOS)
         return UIScreen.main.bounds
+#elseif os(visionOS)
+        return (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.coordinateSpace.bounds ?? .zero
 #else
         return NSScreen.main?.frame ?? .zero
 #endif
