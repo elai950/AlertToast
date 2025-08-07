@@ -89,7 +89,7 @@ fileprivate struct AnimatedXmark: View {
 //MARK: - Main View
 
 @available(iOS 14, macOS 11, *)
-public struct AlertToast<CustomView:View>: View{
+public struct AlertToast : View{
     
     public enum BannerAnimation{
         case slide, pop
@@ -211,7 +211,7 @@ public struct AlertToast<CustomView:View>: View{
     public var style: AlertStyle? = nil
     
     ///custom View
-    public var customView : (() -> CustomView)?
+    public var customView : (() -> AnyView)?
     
     ///Full init
     public init(displayMode: DisplayMode = .alert,
@@ -238,10 +238,10 @@ public struct AlertToast<CustomView:View>: View{
     }
     
     ///Short init with Custome View
-    public init(@ViewBuilder customView: @escaping () -> CustomView,style: AlertStyle? = nil){
+    public init<CustomView:View>(@ViewBuilder customView: @escaping () -> CustomView,style: AlertStyle? = nil){
         self.type = .regular //default, no any meain
         self.displayMode = .custom
-        self.customView = customView
+        self.customView = { AnyView(customView()) }
         self.style = style
     }
     ///Banner from the bottom of the view
@@ -436,7 +436,7 @@ public struct AlertToast<CustomView:View>: View{
 }
 
 @available(iOS 14, macOS 11, *)
-public struct AlertToastModifier<CustomView:View>: ViewModifier{
+public struct AlertToastModifier: ViewModifier{
     
     ///Presentation `Binding<Bool>`
     @Binding var isPresenting: Bool
@@ -450,7 +450,7 @@ public struct AlertToastModifier<CustomView:View>: ViewModifier{
     var offsetY: CGFloat = 0
     
     ///Init `AlertToast` View
-    var alert: () -> AlertToast<CustomView>
+    var alert: () -> AlertToast
     
     ///Completion block returns `true` after dismiss
     var onTap: (() -> ())? = nil
@@ -760,16 +760,16 @@ public extension View{
     ///   - show: Binding<Bool>
     ///   - alert: () -> AlertToast
     /// - Returns: `AlertToast`
-    func toast<T>(isPresenting: Binding<Bool>, duration: Double = 2, tapToDismiss: Bool = true, offsetY: CGFloat = 0, alert: @escaping () -> AlertToast<T>, onTap: (() -> ())? = nil, completion: (() -> ())? = nil) -> some View{
-        modifier(AlertToastModifier(isPresenting: isPresenting, duration: duration, tapToDismiss: tapToDismiss, offsetY: offsetY, alert: alert, onTap: onTap, completion: completion))
-    }
+    func toast(isPresenting: Binding<Bool>, duration: TimeInterval = 2, tapToDismiss: Bool = true, offsetY: CGFloat = 0, alert: @escaping () -> AlertToast, onTap: (() -> ())? = nil, completion: (() -> ())? = nil) -> some View{
+          modifier(AlertToastModifier(isPresenting: isPresenting, duration: duration, tapToDismiss: tapToDismiss, offsetY: offsetY, alert: alert, onTap: onTap, completion: completion))
+      }
     
     /// Present `AlertToast`.
     /// - Parameters:
     ///   - item: Binding<Item?>
     ///   - alert: (Item?) -> AlertToast
     /// - Returns: `AlertToast`
-    func toast<Item>(item: Binding<Item?>, duration: Double = 2, tapToDismiss: Bool = true, offsetY: CGFloat = 0, alert: @escaping (Item?) -> AlertToast<Item>, onTap: (() -> ())? = nil, completion: (() -> ())? = nil) -> some View where Item : Identifiable {
+    func toast<Item>(item: Binding<Item?>, duration: Double = 2, tapToDismiss: Bool = true, offsetY: CGFloat = 0, alert: @escaping (Item?) -> AlertToast, onTap: (() -> ())? = nil, completion: (() -> ())? = nil) -> some View where Item : Identifiable {
         modifier(
             AlertToastModifier(
                 isPresenting: Binding(
