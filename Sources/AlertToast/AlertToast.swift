@@ -266,6 +266,7 @@ public struct AlertToast: View{
                 if let subTitle = subTitle {
                     Text(LocalizedStringKey(subTitle))
                         .font(style?.subTitleFont ?? Font.subheadline)
+                        .textColor(style?.subtitleColor ?? nil)
                 }
             }
             .multilineTextAlignment(.leading)
